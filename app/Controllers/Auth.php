@@ -7,9 +7,11 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Auth extends BaseController
 {
-    // DEMO school administrator. Replace with a real admin account/table later.
-    private const DEMO_ADMIN_EMAIL    = 'admin@campus360.demo';
-    private const DEMO_ADMIN_PASSWORD = 'Admin@123';
+    // DEMO staff accounts: email => [password, display name, role, home page]. Replace with a real table later.
+    private const DEMO_ACCOUNTS = [
+        'admin@campus360.demo'     => ['Admin@123',     'School Administrator', 'admin',     'admin'],
+        'custodian@campus360.demo' => ['Custodian@123', 'Property Custodian',   'custodian', 'custodian'],
+    ];
 
     /** Students log in with their email and password. */
     public function login(): ResponseInterface
@@ -26,10 +28,11 @@ class Auth extends BaseController
         $email = trim((string) $this->request->getPost('email'));
         $pass  = (string) $this->request->getPost('password');
 
-        if (strcasecmp($email, self::DEMO_ADMIN_EMAIL) === 0 && hash_equals(self::DEMO_ADMIN_PASSWORD, $pass)) {
+        $demo = self::DEMO_ACCOUNTS[strtolower($email)] ?? null;
+        if ($demo && hash_equals($demo[0], $pass)) {
             session()->regenerate();
-            session()->set('user', ['id' => 0, 'name' => 'School Administrator', 'email' => $email, 'role' => 'admin']);
-            return $this->reply(true, 'Welcome, School Administrator.', [], site_url('admin'));
+            session()->set('user', ['id' => 0, 'name' => $demo[1], 'email' => $email, 'role' => $demo[2]]);
+            return $this->reply(true, 'Welcome, ' . $demo[1] . '.', [], site_url($demo[3]));
         }
 
         $user = (new UserModel())->where('email', $email)->first();

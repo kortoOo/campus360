@@ -13,11 +13,6 @@ class DemoUsersSeeder extends Seeder
 
         $users = [
             [
-                'first_name' => 'Ana', 'last_name' => 'Staff', 'gender' => 'Female',
-                'employee_id' => 'EMP-0001', 'email' => 'staff@campus360.test',
-                'role' => 'staff', 'status' => 'active', 'password' => $pass,
-            ],
-            [
                 'first_name' => 'Juan', 'last_name' => 'Dela Cruz', 'gender' => 'Male',
                 'school_id' => '202600414', 'parent_mobile' => '09171234567',
                 'email' => 'student@campus360.test',
