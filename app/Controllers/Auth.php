@@ -34,8 +34,8 @@ class Auth extends BaseController
 
         $user = (new UserModel())->where('email', $email)->first();
 
-        // Only student accounts can log in (parents are notified by SMS only).
-        if (! $user || $user['role'] !== 'student' || ! password_verify($this->request->getPost('password'), $user['password'])) {
+        // Students and staff can log in (parents are notified by SMS only).
+        if (! $user || ! in_array($user['role'], ['student', 'staff'], true) || ! password_verify($this->request->getPost('password'), $user['password'])) {
             return $this->reply(false, 'Email or password is incorrect.');
         }
 
@@ -43,13 +43,14 @@ class Auth extends BaseController
 
         session()->regenerate();
         session()->set('user', [
-            'id'    => $user['id'],
-            'name'  => $displayName,
-            'email' => $user['email'],
-            'role'  => $user['role'],
+            'id'        => $user['id'],
+            'name'      => $displayName,
+            'email'     => $user['email'],
+            'role'      => $user['role'],
+            'school_id' => $user['school_id'] ?? null,
         ]);
 
-        return $this->reply(true, 'Welcome back, ' . $user['first_name'] . '.');
+        return $this->reply(true, 'Welcome back, ' . $user['first_name'] . '.', [], site_url($user['role'] === 'staff' ? 'staff' : 'student'));
     }
 
     /** Student sign-up. The parent's mobile number is stored for SMS notifications. */

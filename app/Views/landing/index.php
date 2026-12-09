@@ -25,6 +25,9 @@
         <a href="#safety">Safety &amp; Emergency Info</a>
         <?php if ($user): ?>
             <span class="who"><?= esc($user['name']) ?></span>
+            <?php if (in_array($user['role'] ?? '', ['student', 'staff'], true)): ?>
+                <a class="btn btn-outline" href="<?= site_url($user['role']) ?>">My dashboard</a>
+            <?php endif; ?>
             <a class="btn btn-outline" href="<?= site_url('logout') ?>">Log out</a>
         <?php else: ?>
             <button class="btn btn-outline" data-open-auth="login">Log in</button>

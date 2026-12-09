@@ -1,0 +1,29 @@
+/* Staff and student areas (loads after campus360.css and admin.css) */
+.notice{padding:.75rem 1rem;border-left:5px solid var(--gold);border-radius:var(--r);background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.95rem}
+.notice.good{border-left-color:#1D5A2B;background:#F2F8F2}
+.notice.warn{border-left-color:#B58900;background:#FFF9E8}
+.notice.bad{border-left-color:#B3261E;background:#FDF0EE}
+
+.me{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:1.5rem;align-items:start}
+.qr-card{padding:1.2rem 1.3rem;background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:var(--r);text-align:center}
+.qr-card .h2{margin-bottom:.8rem}
+.qr-box{display:inline-block;padding:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.qr-box img,.qr-box canvas{display:block;max-width:100%;height:auto}
+.qr-id{margin:.7rem auto 0;font-weight:700;font-size:1.15rem;letter-spacing:.12em;color:var(--maroon)}
+.qr-card .note{margin-inline:auto}
+
+.panel-head p{max-width:60ch}
+.more{margin-top:-1rem;font-size:.9rem;font-weight:700}
+
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.guide-steps{padding-left:1.2rem}
+.guide-steps li{margin-bottom:.5rem;color:var(--muted)}
+.guide-steps li::marker{color:var(--gold-d);font-weight:700}
+
+.profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem 2rem}
+.profile dt{font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.profile dd{margin:0;font-weight:500}
+
+@media (max-width:900px){
+  .me{grid-template-columns:1fr}
+}

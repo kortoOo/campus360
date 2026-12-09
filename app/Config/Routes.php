@@ -10,8 +10,28 @@ $routes->get('/', 'Home::index');
 // Auth
 $routes->post('auth/login', 'Auth::login');
 $routes->post('auth/register', 'Auth::register');
-$routes->get('logout', 'Auth::logout');
+$routes->post('logout', 'Auth::logout');
+$routes->get('logout', 'Auth::logout');   // lets plain logout links work
 
 // School Administrator
-$routes->get('admin', 'Admin::index');
-$routes->get('admin/(:segment)', 'Admin::device/$1');
+$routes->group('admin', ['filter' => 'auth:admin'], static function (RouteCollection $routes): void {
+    $routes->get('', 'Admin::index');
+    // Keep specific admin routes above this catch-all device slug.
+    $routes->get('(:segment)', 'Admin::device/$1');
+});
+
+// Staff
+$routes->group('staff', ['filter' => 'auth:staff'], static function (RouteCollection $routes): void {
+    $routes->get('', 'Staff::index');
+    // Keep specific staff routes above this catch-all page slug.
+    $routes->get('(:segment)', 'Staff::page/$1');
+});
+
+// Student
+$routes->group('student', ['filter' => 'auth:student'], static function (RouteCollection $routes): void {
+    $routes->get('', 'Student::index');
+    $routes->get('history', 'Student::history');
+    $routes->get('claims', 'Student::claims');
+    $routes->get('safety', 'Student::safety');
+    $routes->get('profile', 'Student::profile');
+});
