@@ -7,11 +7,20 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'Home::index');
 
-// Auth
+//AUTH
 $routes->post('auth/login', 'Auth::login');
 $routes->post('auth/register', 'Auth::register');
 $routes->get('logout', 'Auth::logout');
 
-// School Administrator
+//ADMIN
 $routes->get('admin', 'Admin::index');
 $routes->get('admin/(:segment)', 'Admin::device/$1');
+
+// Custodian
+$routes->get('custodian', 'Custodian::index');
+$routes->get('custodian/scan', 'Custodian::scan');
+$routes->get('custodian/item/(:segment)', 'Custodian::item/$1');
+$routes->get('custodian/uniforms', 'Custodian::uniforms');
+$routes->get('custodian/id-renewals', 'Custodian::renewals');
+$routes->get('custodian/alerts', 'Custodian::alerts');
+$routes->post('custodian/stock', 'Custodian::stock');
