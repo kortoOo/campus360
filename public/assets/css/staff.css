@@ -1,0 +1,64 @@
+/* Shared user management styles */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(52,7,13,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.modal[hidden] {
+    display: none;
+}
+.modal-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: var(--r);
+    width: min(440px, 92vw);
+    border-top: 6px solid var(--gold);
+    box-shadow: 0 20px 60px rgba(52,7,13,.45);
+    position: relative;
+}
+.modal-content h3 {
+    margin-bottom: 1.5rem;
+    color: var(--maroon);
+    font-size: 1.35rem;
+}
+.modal-content label {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    font-size: .9rem;
+}
+.modal-content input {
+    display: block;
+    width: 100%;
+    margin-top: .4rem;
+    padding: .6rem .75rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--r);
+    font: 400 1rem var(--font);
+}
+.modal-content input:focus {
+    border-color: var(--maroon);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(201,162,39,.4);
+}
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .8rem;
+    margin-top: 1.5rem;
+}
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--muted);
+    cursor: pointer;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}

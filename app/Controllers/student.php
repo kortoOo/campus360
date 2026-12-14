@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\CampusModel;
 use App\Models\StudentModel;
-use App\Models\UserModel;
 
 /** Student area: my QR code, my arrivals, my claims, safety guide and profile. */
 class Student extends PortalController
@@ -68,26 +67,27 @@ class Student extends PortalController
     public function profile()
     {
         $user = session()->get('user');
-        $row  = (new UserModel())->find($user['id']);
+        $model = new StudentModel();
+        $row = $model->find($user['student_id'] ?? $user['id']);
 
         if (! $row) {
             return redirect()->to('student');
         }
 
-        // Show only the first and last digits of the parent's number.
-        $mobile = (string) ($row['parent_mobile'] ?? '');
+        // Show only the first and last digits of the parent's contact number.
+        $mobile = (string) ($row['parents_contact'] ?? '');
         if (strlen($mobile) === 11) {
             $mobile = substr($mobile, 0, 4) . ' *** ' . substr($mobile, -4);
         }
 
         return $this->render('student/profile', 'profile', 'My profile', [
             'profile' => [
-                'Full name'     => trim($row['first_name'] . ' ' . ($row['middle_name'] ?? '') . ' ' . $row['last_name']),
-                'School ID'     => $row['school_id'] ?? '—',
-                'Email'         => $row['email'],
-                'Gender'        => $row['gender'] ?? '—',
-                'Parent mobile' => $mobile !== '' ? $mobile : '—',
-                'Account'       => ucfirst($row['status'] ?? 'active'),
+                'Full name'      => trim($row['first_name'] . ' ' . ($row['middle_name'] ?? '') . ' ' . $row['last_name']),
+                'School ID'      => $row['school_id'] ?? '—',
+                'Email'          => $row['email'],
+                'Gender'         => $row['gender'] ?? '—',
+                'Parent mobile'  => $mobile !== '' ? $mobile : '—',
+                'Account'        => 'active',
             ],
         ]);
     }

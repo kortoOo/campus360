@@ -2,18 +2,14 @@
 
 namespace App\Controllers;
 
-use App\Models\UserModel;
+use App\Models\PropertyCustodianModel;
+use App\Models\StudentModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
+/** Students and staff log in with their email and password from the database. */
 class Auth extends BaseController
 {
-    // DEMO staff accounts: email => [password, display name, role, home page]. Replace with a real table later.
-    private const DEMO_ACCOUNTS = [
-        'admin@campus360.demo'     => ['Admin@123',     'School Administrator', 'admin',     'admin'],
-        'custodian@campus360.demo' => ['Custodian@123', 'Property Custodian',   'custodian', 'custodian'],
-    ];
-
-    /** Students log in with their email and password. */
+    /** Students and staff log in with their email and password from the database. */
     public function login(): ResponseInterface
     {
         $rules = [
@@ -28,32 +24,63 @@ class Auth extends BaseController
         $email = trim((string) $this->request->getPost('email'));
         $pass  = (string) $this->request->getPost('password');
 
-        $demo = self::DEMO_ACCOUNTS[strtolower($email)] ?? null;
-        if ($demo && hash_equals($demo[0], $pass)) {
-            session()->regenerate();
-            session()->set('user', ['id' => 0, 'name' => $demo[1], 'email' => $email, 'role' => $demo[2]]);
-            return $this->reply(true, 'Welcome, ' . $demo[1] . '.', [], site_url($demo[3]));
+        // Determine role and user from which table the user came from
+        $role = 'student';
+
+        // Try finding user in student table first
+        $studentModel = new StudentModel();
+        $user = $studentModel->select('*')->where('email', $email)->first();
+
+        // Also check custodian (property_custodian) table if not found in student table
+        if (! $user) {
+            $custodianModel = new PropertyCustodianModel();
+            $user = $custodianModel->select('*')->where('email', $email)->first();
+            if ($user) {
+                $role = 'staff';
+            }
         }
 
-        $user = (new UserModel())->where('email', $email)->first();
+        // Also check admin table
+        if (! $user) {
+            $adminModel = new \App\Models\AdminModel();
+            // Explicitly selecting all fields to ensure 'email' exists
+            $user = $adminModel->select('admin_id, full_name, email, password')->where('email', $email)->first();
+            if ($user) {
+                $role = 'admin';
+                $user['first_name'] = $user['full_name']; // Map to expected key
+            }
+        }
 
-        // Students and staff can log in (parents are notified by SMS only).
-        if (! $user || ! in_array($user['role'], ['student', 'staff'], true) || ! password_verify($this->request->getPost('password'), $user['password'])) {
+        if (! $user || ! password_verify($pass, $user['password'])) {
             return $this->reply(false, 'Email or password is incorrect.');
         }
 
-        $displayName = $user['first_name'] . ' ' . $user['last_name'];
+        // Set display name from first and last name
+        $displayName = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
+        if ($displayName === '') {
+            $displayName = $role === 'admin' ? 'Administrator' : explode('@', $email)[0];
+        }
 
         session()->regenerate();
         session()->set('user', [
-            'id'        => $user['id'],
+            'id'        => $user['student_id'] ?? ($user['staff_id'] ?? ($user['admin_id'] ?? 0)),
             'name'      => $displayName,
             'email'     => $user['email'],
-            'role'      => $user['role'],
+            'role'      => $role,
             'school_id' => $user['school_id'] ?? null,
         ]);
 
-        return $this->reply(true, 'Welcome back, ' . $user['first_name'] . '.', [], site_url($user['role'] === 'staff' ? 'staff' : 'student'));
+        $redirect = match ($role) {
+            'admin' => 'admin',
+            'staff' => 'staff',
+            default => 'student',
+        };
+
+        $welcomeMsg = $role === 'admin'
+            ? 'Welcome Administrator !'
+            : 'Welcome back, ' . explode(' ', $displayName)[0] . '.';
+
+        return $this->reply(true, $welcomeMsg, [], site_url($redirect));
     }
 
     /** Student sign-up. The parent's mobile number is stored for SMS notifications. */
@@ -64,11 +91,13 @@ class Auth extends BaseController
             'middle_name'   => 'permit_empty|max_length[50]',
             'last_name'     => 'required|max_length[50]',
             'gender'        => 'required|in_list[Male,Female,Others]',
-            'school_id'     => 'required|is_unique[users.school_id]',
-            'email'         => 'required|valid_email|is_unique[users.email]',
+            'school_id'     => 'required|is_unique[student.school_id]',
+            'email'         => 'required|valid_email|is_unique[student.email]',
             'parent_mobile' => 'required',
             'password'      => 'required|min_length[8]',
             'confirm'       => 'required|matches[password]',
+            'course'        => 'required',
+            'year_level'    => 'required',
         ];
         $messages = [
             'gender'    => ['required' => 'Please select your gender.', 'in_list' => 'Please select Male, Female or Others.'],
@@ -105,19 +134,20 @@ class Auth extends BaseController
             return $this->reply(false, 'Please fix the highlighted fields.', $errors);
         }
 
-        (new UserModel())->insert([
-            'first_name'    => $first,
-            'middle_name'   => $middle !== '' ? $middle : null,
-            'last_name'     => $last,
-            'gender'        => $this->request->getPost('gender'),
-            'school_id'     => $schoolId,
-            'email'         => trim($this->request->getPost('email')),
-            'parent_mobile' => $mobile,
-            'role'          => 'student',
-            'password'      => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
+        $studentModel = new StudentModel();
+        $studentModel->insert([
+            'school_id'       => $schoolId,
+            'first_name'      => $first,
+            'middle_name'     => $middle !== '' ? $middle : null,
+            'last_name'       => $last,
+            'gender'          => $this->request->getPost('gender'),
+            'email'           => trim($this->request->getPost('email')),
+            'parents_contact' => $mobile,
+            'course'          => $this->request->getPost('course'),
+            'year_level'      => $this->mapYearLevel($this->request->getPost('year_level')),
+            'address'         => $this->request->getPost('address'),
+            'password'        => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
         ]);
-
-        // TODO (later): when a student scans their QR at the gate, send an SMS to `parent_mobile`.
 
         return $this->reply(true, 'Account created. You can now log in with your email.');
     }
@@ -139,6 +169,20 @@ class Auth extends BaseController
     {
         $digits = preg_replace('/[\s\-]/', '', $raw);
         return preg_match('/^(?:\+?63|0)(9\d{9})$/', $digits, $m) ? '0' . $m[1] : null;
+    }
+
+    private function mapYearLevel(string $yearLevel): int
+    {
+        $map = [
+            'Grade 11' => 11,
+            'Grade 12' => 12,
+            '1st Year' => 1,
+            '2nd Year' => 2,
+            '3rd Year' => 3,
+            '4th Year' => 4,
+        ];
+
+        return $map[$yearLevel] ?? 0;
     }
 
     /** JSON helper; also returns the fresh CSRF token for the next request. */

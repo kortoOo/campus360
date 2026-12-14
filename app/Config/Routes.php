@@ -16,6 +16,9 @@ $routes->get('logout', 'Auth::logout');   // lets plain logout links work
 // School Administrator
 $routes->group('admin', ['filter' => 'auth:admin'], static function (RouteCollection $routes): void {
     $routes->get('', 'Admin::index');
+    $routes->get('students', 'Admin::students');
+    $routes->get('staff', 'Admin::staff');
+    $routes->post('staff/save', 'Admin::saveStaff');
     // Keep specific admin routes above this catch-all device slug.
     $routes->get('(:segment)', 'Admin::device/$1');
 });

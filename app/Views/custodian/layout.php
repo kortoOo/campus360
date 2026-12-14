@@ -30,7 +30,6 @@
             <?php if ($alertCount): ?><em class="nav-badge"><?= $alertCount ?></em><?php endif; ?></a>
     </nav>
     <div class="side-foot">
-        <a href="<?= site_url('/') ?>">← View website</a>
         <a href="<?= site_url('logout') ?>">Log out</a>
     </div>
 </aside>
@@ -38,7 +37,7 @@
 <div class="main">
     <header class="top">
         <h1><?= esc($title) ?></h1>
-        <div class="top-user"><span class="pill">Demo account</span><span><?= esc($user['name']) ?></span></div>
+        <div class="top-user"><span><?= esc($user['name']) ?></span></div>
     </header>
     <main class="content"><?= $this->renderSection('content') ?></main>
 </div>

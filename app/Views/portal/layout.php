@@ -8,7 +8,7 @@
     <title><?= esc($title) ?> · Campus360 <?= esc($portal) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" href="<?= base_url('assets/img/logo.png') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/campus360.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/admin.css') ?>">
@@ -32,7 +32,6 @@
         <?php endforeach; ?>
     </nav>
     <div class="side-foot">
-        <a href="<?= site_url('/') ?>">← View website</a>
         <form method="post" action="<?= site_url('logout') ?>">
             <?= csrf_field() ?>
             <button type="submit" class="linklike">Log out</button>

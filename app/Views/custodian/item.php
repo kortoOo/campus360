@@ -27,8 +27,7 @@
             <button type="button" class="btn btn-maroon" data-item-act="receive">Receive stock</button>
             <a class="btn-sm" href="<?= site_url('custodian/uniforms') ?>">← Back to inventory</a>
         </div>
-        <p class="note">Demo mode: changes are kept for this login session only.</p>
-    </section>
+            </section>
 
     <?php if ($moves): ?>
     <section class="panel">

@@ -3,7 +3,7 @@
   --gold:#C9A227; --gold-l:#E9D48A; --gold-d:#9A7B14;
   --white:#fff; --paper:#FBF7EF; --ink:#2A0A0E; --muted:#6A5459; --line:#E6DCCB;
   --alert:#FF9C8A;
-  --font:'Roboto Slab',Georgia,'Times New Roman',serif;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
   --r:6px;
 }
 *{box-sizing:border-box;margin:0}

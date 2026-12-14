@@ -35,7 +35,6 @@ $tone = function (string $v) use ($tones): string {
             </button>
         <?php endforeach; ?>
     </div>
-    <p class="note">Demo mode: these buttons show a confirmation only and do not control a real device yet.</p>
 </section>
 
 <section class="panel">

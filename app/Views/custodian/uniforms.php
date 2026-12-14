@@ -43,8 +43,7 @@
         <?php endforeach; ?>
         </tbody>
     </table></div>
-    <p class="note">Demo mode: changes are kept on this page only and reset when you refresh.</p>
-</section>
+    </section>
 
 <section class="panel">
     <h2 class="h2">Recent movements</h2>

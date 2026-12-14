@@ -31,6 +31,5 @@
         <?php endforeach; ?>
         </tbody>
     </table></div>
-    <p class="note">Flow: Pending → Approved → Ready for pickup → Released. Unpaid requests cannot be approved. Demo mode: changes reset on refresh.</p>
-</section>
+    </section>
 <?= $this->endSection() ?>
